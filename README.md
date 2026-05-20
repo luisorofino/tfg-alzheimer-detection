@@ -11,10 +11,10 @@ El proyecto propone un sistema de *Machine Learning* capaz de distinguir entre p
 
 El código está organizado en cuatro cuadernos de Jupyter secuenciales que abarcan todo el ciclo de vida del dato, desde la extracción hasta la interpretabilidad clínica:
 
-* **`crear_matrices.ipynb`**: Scripts para el procesamiento inicial del corpus. Comprende la extracción de características lingüísticas (sintácticas y léxicas) a partir de transcripciones CHAT, el procesamiento de características acústicas (prosodia, formantes) desde los archivos de audio, y la consolidación de los datos en matrices tabulares.
-* **`algoritmia_preprocesado.ipynb`**: Fase 1 (E1 - E3). Limpieza del espacio de características, comparativa de estrategias de imputación de valores faltantes (Media, Mediana, KNN) y evaluación empírica del impacto de diversas técnicas de normalización.
+* **`crear_matrices.ipynb`**: Scripts para el procesamiento inicial del corpus. Comprende la extracción de características lingüísticas (sintácticas y léxicas) a partir de transcripciones CHAT, el procesamiento de características acústicas desde los archivos de audio, y la consolidación de los datos en matrices tabulares.
+* **`algoritmia_preprocesado.ipynb`**: Fase 1 (E1 - E3). Comparativa de estrategias de imputación de valores faltantes (Media, Mediana, KNN), evaluación empírica del impacto de diversas técnicas de normalización y análisis de distribución del peso entre los grupos.
 * **`algoritmia_experimentos.ipynb`**: Fase 2 (E4 - E9). Búsqueda del mejor clasificador binario. Incluye la evaluación de la contribución por modalidad (Acústica vs. Lingüística), técnicas de selección de características y el ajuste exhaustivo de hiperparámetros.
-* **`algoritmia_shap.ipynb`**: Fase 3 (E10 - E11). Análisis de interpretabilidad mediante valores **SHAP** (global y local). Incluye la desagregación estratificada del rendimiento predictivo en función de la severidad cognitiva (evaluada mediante MMSE) para validar la utilidad clínica del modelo final.
+* **`algoritmia_shap.ipynb`**: Fase 3 (E10 - E11). Análisis de interpretabilidad mediante valores **SHAP** (global y local) y una desagregación estratificada del rendimiento predictivo en función de la severidad cognitiva (evaluada mediante MMSE) para validar la utilidad clínica del modelo final.
 
 ## Sobre los Datos (DementiaBank)
 
