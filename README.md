@@ -1,37 +1,48 @@
-# Detección temprana de Alzheimer con análisis multimodal
+# Early detection of Alzheimer's from speech
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+My final degree project for the double degree in Computer Science and Mathematics at Universidad Complutense de Madrid (2026). Its original title is *Detección temprana de Alzheimer con análisis multimodal*.
 
-Este repositorio contiene el código fuente desarrollado para el Trabajo de Fin de Grado (TFG) del Doble Grado en Ingeniería Informática y Matemáticas de la Universidad Complutense de Madrid (UCM), titulado **"Detección temprana de Alzheimer con análisis multimodal"**.
+It trains models to tell people with dementia from healthy controls by **how they describe a picture**, combining what they say (language) with how they sound (acoustics).
 
-El proyecto propone un sistema de *Machine Learning* capaz de distinguir entre pacientes con demencia y controles sanos a partir del habla espontánea, utilizando la tarea de descripción visual *Cookie Theft* del corpus clínico **DementiaBank** (Pitt Corpus).
+[En español](README.es.md). The notebooks are in Spanish.
 
-## Estructura del Proyecto
+> This is a research project, not a diagnostic tool.
 
-El código está organizado en cuatro cuadernos de Jupyter secuenciales que abarcan todo el ciclo de vida del dato, desde la extracción hasta la interpretabilidad clínica:
+## How it works
 
-* **`crear_matrices.ipynb`**: Scripts para el procesamiento inicial del corpus. Comprende la extracción de características lingüísticas (sintácticas y léxicas) a partir de transcripciones CHAT, el procesamiento de características acústicas desde los archivos de audio, y la consolidación de los datos en matrices tabulares.
-* **`algoritmia_preprocesado.ipynb`**: Fase 1 (E1 - E3). Comparativa de estrategias de imputación de valores faltantes (Media, Mediana, KNN), evaluación empírica del impacto de diversas técnicas de normalización y análisis de distribución del peso entre los grupos.
-* **`algoritmia_experimentos.ipynb`**: Fase 2 (E4 - E9). Búsqueda del mejor clasificador binario. Incluye la evaluación de la contribución por modalidad (Acústica vs. Lingüística), técnicas de selección de características y el ajuste exhaustivo de hiperparámetros.
-* **`algoritmia_shap.ipynb`**: Fase 3 (E10 - E11). Análisis de interpretabilidad mediante valores **SHAP** (global y local) y una desagregación estratificada del rendimiento predictivo en función de la severidad cognitiva (evaluada mediante MMSE) para validar la utilidad clínica del modelo final.
+```
+Recording  -> openSMILE (eGeMAPS) -> 88 acoustic features   \
+                                                             > 125 features -> model -> dementia or control
+Transcript -> CLAN (KidEval)      -> 37 linguistic features /
+```
 
-## Sobre los Datos (DementiaBank)
+- **Data:** 552 samples of the *Cookie Theft* picture description task, from the Pitt corpus of DementiaBank: 309 with dementia and 243 controls.
+- **Validation:** five folds grouped by participant, so the same person is never in both training and validation.
+- **Main metric:** recall on dementia, because missing a case is the worst mistake. AUC, accuracy and F1 are measured too.
+- **Final model:** gradient boosting, on the features left after removing those that say almost the same as another.
+- **Explanations:** SHAP values show which features weigh most, for the whole model and for single patients. The top five are all linguistic, such as retracing (going back to rephrase) and word errors.
 
-Por estrictos motivos de privacidad y cumplimiento de licencias clínicas, **los datos originales de audio y las transcripciones no están incluidos en este repositorio**. 
+## Notebooks
 
-Para reproducir los experimentos, es necesario solicitar acceso al corpus Pitt de DementiaBank a través del consorcio [TalkBank](https://dementia.talkbank.org/). Una vez concedido el acceso, los archivos de audio e hipertexto deberán ubicarse en las rutas locales correspondientes especificadas en el cuaderno `crear_matrices.ipynb`.
+Each one uses the results of the one before.
 
-## Requisitos de Ejecución
+| Notebook | What it does |
+|---|---|
+| [`crear_matrices`](crear_matrices.ipynb) | Extracts the features from recordings and transcripts and joins them in one table |
+| [`algoritmia_preprocesado`](algoritmia_preprocesado.ipynb) | Compares ways to fill in missing values, scale the data and weigh the classes (E1 to E3) |
+| [`algoritmia_experimentos`](algoritmia_experimentos.ipynb) | Compares features, seven algorithms and their settings, and picks the final model (E4 to E9) |
+| [`algoritmia_shap`](algoritmia_shap.ipynb) | Explains the model, and checks how well it detects mild and severe dementia separately (E10 and E11) |
 
-El código ha sido desarrollado en Python. Para la correcta ejecución de los cuadernos, el entorno debe contar con las principales librerías de análisis de datos y aprendizaje automático del ecosistema científico, destacando:
-* `scikit-learn` para el modelado y preprocesamiento.
-* `pandas` y `numpy` para la manipulación de las matrices de datos.
-* `shap` para el marco de interpretabilidad del modelo.
-* Herramientas de extracción de características acústicas y visualización de datos (`matplotlib`, `seaborn`).
+## Running it
 
-## Autoría y Licencia
+**The recordings and transcripts aren't here**, because they are clinical data. You can ask for access to the Pitt corpus at [DementiaBank](https://dementia.talkbank.org/). The paths they should go in are in `crear_matrices.ipynb`.
 
-Este proyecto ha sido desarrollado como Trabajo de Fin de Grado en la Universidad Complutense de Madrid (2026).
+```bash
+pip install jupyter pandas numpy scikit-learn shap opensmile matplotlib seaborn joblib tqdm openpyxl
+```
 
-El código fuente de este repositorio se distribuye bajo la licencia **MIT**. Se permite su uso, modificación y distribución para fines de investigación o desarrollo, siempre que se cite la autoría original.
+The first notebook runs on your computer. The second one asks for its file through Google Colab, and the last two work in both.
+
+## Licence
+
+[MIT](LICENSE) for the code. The data belongs to DementiaBank and has its own terms.
